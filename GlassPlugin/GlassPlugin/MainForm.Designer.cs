@@ -59,6 +59,10 @@
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.BuildButton = new System.Windows.Forms.Button();
+            this.lblFacets = new System.Windows.Forms.Label();
+            this.txtFacets = new System.Windows.Forms.TextBox();
+            this.cmbLegShape = new System.Windows.Forms.ComboBox();
+            this.lblLegShape = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.groupBox3.SuspendLayout();
             this.groupBox2.SuspendLayout();
@@ -329,7 +333,7 @@
             this.statusStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
             this.statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.statusLabel});
-            this.statusStrip1.Location = new System.Drawing.Point(0, 381);
+            this.statusStrip1.Location = new System.Drawing.Point(0, 403);
             this.statusStrip1.Name = "statusStrip1";
             this.statusStrip1.Size = new System.Drawing.Size(800, 37);
             this.statusStrip1.TabIndex = 15;
@@ -362,11 +366,49 @@
             this.BuildButton.UseVisualStyleBackColor = true;
             this.BuildButton.Click += new System.EventHandler(this.BuildButton_Click);
             // 
+            // lblFacets
+            // 
+            this.lblFacets.AutoSize = true;
+            this.lblFacets.Location = new System.Drawing.Point(9, 381);
+            this.lblFacets.Name = "lblFacets";
+            this.lblFacets.Size = new System.Drawing.Size(180, 16);
+            this.lblFacets.TabIndex = 21;
+            this.lblFacets.Text = "Количество граней ножки:";
+            // 
+            // txtFacets
+            // 
+            this.txtFacets.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtFacets.Location = new System.Drawing.Point(197, 378);
+            this.txtFacets.Name = "txtFacets";
+            this.txtFacets.Size = new System.Drawing.Size(36, 22);
+            this.txtFacets.TabIndex = 22;
+            // 
+            // cmbLegShape
+            // 
+            this.cmbLegShape.FormattingEnabled = true;
+            this.cmbLegShape.Location = new System.Drawing.Point(112, 344);
+            this.cmbLegShape.Name = "cmbLegShape";
+            this.cmbLegShape.Size = new System.Drawing.Size(121, 24);
+            this.cmbLegShape.TabIndex = 23;
+            // 
+            // lblLegShape
+            // 
+            this.lblLegShape.AutoSize = true;
+            this.lblLegShape.Location = new System.Drawing.Point(9, 347);
+            this.lblLegShape.Name = "lblLegShape";
+            this.lblLegShape.Size = new System.Drawing.Size(97, 16);
+            this.lblLegShape.TabIndex = 24;
+            this.lblLegShape.Text = "Форма ножки:";
+            // 
             // MainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 418);
+            this.ClientSize = new System.Drawing.Size(800, 440);
+            this.Controls.Add(this.lblLegShape);
+            this.Controls.Add(this.cmbLegShape);
+            this.Controls.Add(this.txtFacets);
+            this.Controls.Add(this.lblFacets);
             this.Controls.Add(this.pictureBox1);
             this.Controls.Add(this.groupBox3);
             this.Controls.Add(this.groupBox2);
@@ -385,6 +427,7 @@
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
             this.ResumeLayout(false);
+            this.PerformLayout();
 
         }
 
@@ -421,6 +464,10 @@
         private System.Windows.Forms.StatusStrip statusStrip1;
         private System.Windows.Forms.GroupBox groupBox1;
         private System.Windows.Forms.Button BuildButton;
+        private System.Windows.Forms.Label lblFacets;
+        private System.Windows.Forms.TextBox txtFacets;
+        private System.Windows.Forms.ComboBox cmbLegShape;
+        private System.Windows.Forms.Label lblLegShape;
     }
 }
 

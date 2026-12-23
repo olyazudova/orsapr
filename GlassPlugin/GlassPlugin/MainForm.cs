@@ -15,21 +15,42 @@
     /// <summary>
     /// Главная форма приложения.
     /// </summary>
+    /// <remarks>
+    /// Форма только передает введенные значения в модель
+    /// <see cref="Parameters"/> и отображает ошибки валидации.
+    /// </remarks>
     public partial class MainForm : Form
     {
+        /// <summary>
+        /// Индекс пункта списка "Граненая".
+        /// </summary>
+        private const int FacetedShapeIndex = 1;
+
+        /// <summary>
+        /// Параметры бокала.
+        /// </summary>
         private readonly Parameters _parameters;
+
+        /// <summary>
+        /// Построитель модели бокала.
+        /// </summary>
         private readonly GlassBuilder _builder;
 
         /// <summary>
-        /// Конструктор главной формы.
-        /// /// </summary>
+        /// Ошибки ввода, где ключ - поле, значение - сообщение.
+        /// </summary>
+        private readonly Dictionary<TextBox, string> _errors =
+            new Dictionary<TextBox, string>();
+
+        /// <summary>
+        /// Инициализирует новый экземпляр класса
+        /// <see cref="MainForm"/>.
+        /// </summary>
         public MainForm()
         {
             InitializeComponent();
             _parameters = new Parameters();
-
-            var connector = new KompasConnector();
-            _builder = new GlassBuilder(connector);
+            _builder = new GlassBuilder(new KompasConnector());
 
             txtD1.Text = _parameters.NeckDiameter.ToString();
             txtD2.Text = _parameters.GlassDiameter.ToString();
@@ -39,218 +60,131 @@
             txtH1.Text = _parameters.UpperHeight.ToString();
             txtH2.Text = _parameters.LowerHeight.ToString();
             txtH3.Text = _parameters.LegHeight.ToString();
+            txtFacets.Text = _parameters.FacetCount.ToString();
 
-            txtD1.TextChanged += TextBoxChanged;
-            txtD2.TextChanged += TextBoxChanged;
-            txtD3.TextChanged += TextBoxChanged;
-            txtD4.TextChanged += TextBoxChanged;
-            txtD5.TextChanged += TextBoxChanged;
-            txtH1.TextChanged += TextBoxChanged;
-            txtH2.TextChanged += TextBoxChanged;
-            txtH3.TextChanged += TextBoxChanged;
+            txtD1.TextChanged += ValidateInput;
+            txtD2.TextChanged += ValidateInput;
+            txtD3.TextChanged += ValidateInput;
+            txtD4.TextChanged += ValidateInput;
+            txtD5.TextChanged += ValidateInput;
+            txtH1.TextChanged += ValidateInput;
+            txtH2.TextChanged += ValidateInput;
+            txtH3.TextChanged += ValidateInput;
+            txtFacets.TextChanged += ValidateInput;
+
+            cmbLegShape.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbLegShape.Items.AddRange(
+                new object[] { "Круглая", "Гранёная" });
+            cmbLegShape.SelectedIndex = 0;
+            cmbLegShape.SelectedIndexChanged += LegShapeChanged;
+
+            LegShapeChanged(this, EventArgs.Empty);
         }
 
         /// <summary>
-        /// Обработчик изменения текста в любом из полей ввода.
+        /// Обработчик выбора формы ножки.
         /// </summary>
-        private void TextBoxChanged(object sender, EventArgs e)
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Аргументы события.</param>
+        private void LegShapeChanged(object sender, EventArgs e)
+        {
+            bool isFaceted =
+                cmbLegShape.SelectedIndex == FacetedShapeIndex;
+
+            _parameters.IsFaceted = isFaceted;
+
+            lblFacets.Visible = isFaceted;
+            txtFacets.Visible = isFaceted;
+
+            ValidateInput(sender, e);
+        }
+
+        /// <summary>
+        /// Передает введенные значения в модель и показывает
+        /// ошибки, обнаруженные при ее проверке.
+        /// </summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Аргументы события.</param>
+        private void ValidateInput(object sender, EventArgs e)
         {
             ResetTextBoxColors();
-            _parameters.Errors.Clear();
+            _errors.Clear();
 
-            // Проверка D1
-            int inputD1 = 0;
-            bool isD1Number = int.TryParse(txtD1.Text, out inputD1);
+            Apply(txtD1, "D1", v => _parameters.NeckDiameter = v);
+            Apply(txtD2, "D2", v => _parameters.GlassDiameter = v);
+            Apply(txtD3, "D3", v => _parameters.LegDiameter = v);
+            Apply(txtD4, "D4", v => _parameters.StandDiameter = v);
+            Apply(txtD5, "D5", v => _parameters.RoundingDiameter = v);
+            Apply(txtH1, "H1", v => _parameters.UpperHeight = v);
+            Apply(txtH2, "H2", v => _parameters.LowerHeight = v);
+            Apply(txtH3, "H3", v => _parameters.LegHeight = v);
 
-            if (!isD1Number || inputD1 < 40 || inputD1 > 60)
+            if (_parameters.IsFaceted)
             {
-                AddError("D1", txtD1, "D1 должен быть от 40 до 60 мм");
-            }
-            else
-            {
-                try
-                {
-                    _parameters.NeckDiameter = inputD1;
-                }
-                catch (ArgumentException ex)
-                {
-                    AddError("D1", txtD1, ex.Message);
-                }
-            }
-
-            int currentD1 = isD1Number ? inputD1 : 50;
-
-            // Проверка D2
-            if (!int.TryParse(txtD2.Text, out int d2) || d2 < 1.1 * currentD1 || d2 > 1.4 * currentD1)
-            {
-                if (!isD1Number || inputD1 < 40 || inputD1 > 60)
-                {
-                    AddError("D2", txtD2, "D2 должен быть ≥1.1*D1 и ≤1.4*D1 мм");
-                }
-                else
-                {
-                    int minD2 = (int)Math.Ceiling(1.1 * currentD1);
-                    int maxD2 = (int)Math.Floor(1.4 * currentD1);
-                    AddError("D2", txtD2, $"D2 должен быть от {minD2} до {maxD2} мм");
-                }
-            }
-            else
-            {
-                try
-                {
-                    _parameters.GlassDiameter = d2;
-                }
-                catch (ArgumentException ex)
-                {
-                    AddError("D2", txtD2, ex.Message);
-                }
-            }
-
-            // Проверка D3
-            if (!int.TryParse(txtD3.Text, out int d3) || d3 < 7 || d3 > 10)
-            {
-                AddError("D3", txtD3, "D3 должен быть от 7 до 10 мм");
-            }
-            else
-            {
-                try
-                {
-                    _parameters.LegDiameter = d3;
-                }
-                catch (ArgumentException ex)
-                {
-                    AddError("D3", txtD3, ex.Message);
-                }
-            }
-
-            // Проверка D4
-            if (!int.TryParse(txtD4.Text, out int d4) || d4 < 1.1 * currentD1 || d4 > 1.3 * currentD1)
-            {
-                if (!isD1Number || inputD1 < 40 || inputD1 > 60)
-                {
-                    AddError("D4", txtD4, "D4 должен быть ≥1.1*D1 и ≤1.3*D1 мм");
-                }
-                else
-                {
-                    int minD4 = (int)Math.Ceiling(1.1 * currentD1);
-                    int maxD4 = (int)Math.Floor(1.3 * currentD1);
-                    AddError("D4", txtD4, $"D4 должен быть от {minD4} до {maxD4} мм");
-                }
-            }
-            else
-            {
-                try
-                {
-                    _parameters.StandDiameter = d4;
-                }
-                catch (ArgumentException ex)
-                {
-                    AddError("D4", txtD4, ex.Message);
-                }
-            }
-
-            // Проверка D5
-            if (!int.TryParse(txtD5.Text, out int d5) || d5 < 7 || d5 > 10)
-            {
-                AddError("D5", txtD5, "D5 должен быть от 7 до 10 мм");
-            }
-            else
-            {
-                try
-                {
-                    _parameters.RoundingDiameter = d5;
-                }
-                catch (ArgumentException ex)
-                {
-                    AddError("D5", txtD5, ex.Message);
-                }
-            }
-
-            // Проверка H1
-            if (!int.TryParse(txtH1.Text, out int h1) || h1 < 40 || h1 > 80)
-            {
-                AddError("H1", txtH1, "H1 должен быть от 40 до 80 мм");
-            }
-            else
-            {
-                try
-                {
-                    _parameters.UpperHeight = h1;
-                }
-                catch (ArgumentException ex)
-                {
-                    AddError("H1", txtH1, ex.Message);
-                }
-            }
-
-            // Проверка H2
-            if (!int.TryParse(txtH2.Text, out int h2) || h2 < 40 || h2 > 80)
-            {
-                AddError("H2", txtH2, "H2 должен быть от 40 до 80 мм");
-            }
-            else
-            {
-                try
-                {
-                    _parameters.LowerHeight = h2;
-                }
-                catch (ArgumentException ex)
-                {
-                    AddError("H2", txtH2, ex.Message);
-                }
-            }
-
-            // Проверка H3
-            if (!int.TryParse(txtH3.Text, out int h3) || h3 < 50 || h3 > 90)
-            {
-                AddError("H3", txtH3, "H3 должен быть от 50 до 90 мм");
-            }
-            else
-            {
-                try
-                {
-                    _parameters.LegHeight = h3;
-                }
-                catch (ArgumentException ex)
-                {
-                    AddError("H3", txtH3, ex.Message);
-                }
+                Apply(
+                    txtFacets,
+                    "Количество граней",
+                    v => _parameters.FacetCount = v);
             }
 
             UpdateStatusStrip();
         }
 
         /// <summary>
-        /// Обновляет строку состояния в зависимости от наличия ошибок.
+        /// Записывает значение поля в модель.
+        /// </summary>
+        /// <param name="field">Поле ввода.</param>
+        private void Apply(TextBox box, string name, Action<int> setter)
+        {
+            if (!int.TryParse(box.Text, out int value))
+            {
+                AddError(box, $"{name}: введите целое число");
+                return;
+            }
+
+            try
+            {
+                setter(value);
+            }
+            catch (ArgumentException ex)
+            {
+                AddError(box, ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Обновляет строку состояния по наличию ошибок.
         /// </summary>
         private void UpdateStatusStrip()
         {
-            if (_parameters.Errors.Count == 0)
+            statusLabel.ForeColor = Color.Black;
+
+            if (_errors.Count == 0)
             {
                 statusLabel.Text = "Все параметры в норме";
-                statusLabel.ForeColor = Color.Black;
                 statusStrip1.BackColor = Color.LightGreen;
+                return;
             }
-            else
-            {
-                var firstError = _parameters.Errors.Values.First();
-                statusLabel.Text = $"Ошибок: {_parameters.Errors.Count}. {firstError}";
-                statusLabel.ForeColor = Color.Black;
-                statusStrip1.BackColor = Color.LightCoral;
-            }
+
+            string firstError = _errors.Values.First();
+            statusLabel.Text =
+                $"Ошибок: {_errors.Count}. {firstError}";
+            statusStrip1.BackColor = Color.LightCoral;
         }
 
         /// <summary>
-        /// Вспомогательный метод для добавления ошибки в словарь и подсветки поля.
+        /// Добавляет ошибку и подсвечивает поле.
         /// </summary>
-        private void AddError(string key, TextBox textBox, string message)
+        /// <param name="textBox">Поле с ошибкой.</param>
+        /// <param name="message">Текст ошибки.</param>
+        private void AddError(TextBox textBox, string message)
         {
             textBox.BackColor = Color.LightCoral;
-            _parameters.Errors[key] = message;
+            _errors[textBox] = message;
         }
 
         /// <summary>
-        /// Сбрасывает цвета всех текстовых полей в стандартный цвет.
+        /// Сбрасывает цвет всех полей ввода на стандартный.
         /// </summary>
         private void ResetTextBoxColors()
         {
@@ -262,28 +196,44 @@
             txtH1.BackColor = SystemColors.Window;
             txtH2.BackColor = SystemColors.Window;
             txtH3.BackColor = SystemColors.Window;
+            txtFacets.BackColor = SystemColors.Window;
         }
 
         /// <summary>
         /// Обработчик нажатия на кнопку "Построить".
         /// </summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Аргументы события.</param>
         private void BuildButton_Click(object sender, EventArgs e)
         {
-            if (_parameters.Errors.Count > 0)
+            if (_errors.Count > 0)
             {
-                string allErrors = string.Join("\n\n", _parameters.Errors.Values);
-                MessageBox.Show(allErrors, "Ошибка ввода параметров", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                string allErrors = string.Join(
+                    "\n\n", _errors.Values);
+                MessageBox.Show(
+                    allErrors,
+                    "Ошибка ввода параметров",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
                 return;
             }
 
             try
             {
                 _builder.Build(_parameters);
-                MessageBox.Show("Модель бокала успешно построена!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(
+                    "Модель бокала успешно построена!",
+                    "Успех",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Ошибка при построении", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    ex.Message,
+                    "Ошибка при построении",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
     }
