@@ -10,47 +10,41 @@
     [TestFixture(Description = "Тесты класса Parameters")]
     public class ParametersTests
     {
-        /// <summary>
-        /// Тестируемый объект параметров.
-        /// </summary>
-        private Parameters _parameters;
-
         //TODO: Убрать setup из теста, переделать на свойство с генерацией нового объекта
         /// <summary>
-        /// Создает новый объект параметров перед каждым тестом.
+        /// Возвращает новый объект параметров для теста.
         /// </summary>
-        [SetUp]
-        public void InitParameters()
-        {
-            _parameters = new Parameters();
-        }
+        /// <value>Новый объект <see cref="Parameters"/>.</value>
+        private Parameters NewParameters => new Parameters();
 
         [TestCase(
             TestName = "Значения по умолчанию",
             Description = "Значения всех параметров при создании")]
         public void TestDefaults_CorrectValues()
         {
+            Parameters parameters = NewParameters;
+
             Assert.Multiple(() =>
             {
                 Assert.That(
-                    _parameters.NeckDiameter, Is.EqualTo(50));
+                    parameters.NeckDiameter, Is.EqualTo(50));
                 Assert.That(
-                    _parameters.GlassDiameter, Is.EqualTo(60));
+                    parameters.GlassDiameter, Is.EqualTo(60));
                 Assert.That(
-                    _parameters.LegDiameter, Is.EqualTo(8));
+                    parameters.LegDiameter, Is.EqualTo(8));
                 Assert.That(
-                    _parameters.StandDiameter, Is.EqualTo(60));
+                    parameters.StandDiameter, Is.EqualTo(60));
                 Assert.That(
-                    _parameters.RoundingDiameter, Is.EqualTo(8));
+                    parameters.RoundingDiameter, Is.EqualTo(8));
                 Assert.That(
-                    _parameters.UpperHeight, Is.EqualTo(60));
+                    parameters.UpperHeight, Is.EqualTo(60));
                 Assert.That(
-                    _parameters.LowerHeight, Is.EqualTo(60));
+                    parameters.LowerHeight, Is.EqualTo(60));
                 Assert.That(
-                    _parameters.LegHeight, Is.EqualTo(70));
+                    parameters.LegHeight, Is.EqualTo(70));
                 Assert.That(
-                    _parameters.FacetCount, Is.EqualTo(6));
-                Assert.That(_parameters.IsFaceted, Is.False);
+                    parameters.FacetCount, Is.EqualTo(6));
+                Assert.That(parameters.IsFaceted, Is.False);
             });
         }
 
@@ -59,9 +53,11 @@
         [TestCase(60, TestName = "D1: верхняя граница")]
         public void TestD1_SetAndGetCorrectValue(int value)
         {
-            _parameters.NeckDiameter = value;
+            Parameters parameters = NewParameters;
+
+            parameters.NeckDiameter = value;
             Assert.That(
-                _parameters.NeckDiameter,
+                parameters.NeckDiameter,
                 Is.EqualTo(value),
                 "Геттер NeckDiameter вернул неверное значение");
         }
@@ -71,8 +67,10 @@
         [TestCase(0, TestName = "D1: ноль")]
         public void TestD1_SetArgumentException(int wrongValue)
         {
+            Parameters parameters = NewParameters;
+
             Assert.Throws<ArgumentException>(
-                () => _parameters.NeckDiameter = wrongValue);
+                () => parameters.NeckDiameter = wrongValue);
         }
 
         [TestCase(
@@ -80,8 +78,10 @@
             Description = "Текст ошибки D1 называет границы")]
         public void TestD1_ExceptionMessageContainsRange()
         {
+            Parameters parameters = NewParameters;
+
             var exception = Assert.Throws<ArgumentException>(
-                () => _parameters.NeckDiameter = 39);
+                () => parameters.NeckDiameter = 39);
             Assert.That(
                 exception.Message,
                 Does.Contain("от 40 до 60 мм"));
@@ -96,10 +96,12 @@
         [TestCase(45, 63, TestName = "D2: максимум при D1 = 45")]
         public void TestD2_SetAndGetCorrectValue(int neck, int value)
         {
-            _parameters.NeckDiameter = neck;
-            _parameters.GlassDiameter = value;
+            Parameters parameters = NewParameters;
+
+            parameters.NeckDiameter = neck;
+            parameters.GlassDiameter = value;
             Assert.That(
-                _parameters.GlassDiameter,
+                parameters.GlassDiameter,
                 Is.EqualTo(value),
                 "Геттер GlassDiameter вернул неверное значение");
         }
@@ -113,9 +115,11 @@
         public void TestD2_SetArgumentException(
             int neck, int wrongValue)
         {
-            _parameters.NeckDiameter = neck;
+            Parameters parameters = NewParameters;
+
+            parameters.NeckDiameter = neck;
             Assert.Throws<ArgumentException>(
-                () => _parameters.GlassDiameter = wrongValue);
+                () => parameters.GlassDiameter = wrongValue);
         }
 
         [TestCase(7, TestName = "D3: нижняя граница")]
@@ -123,9 +127,11 @@
         [TestCase(10, TestName = "D3: верхняя граница")]
         public void TestD3_SetAndGetCorrectValue(int value)
         {
-            _parameters.LegDiameter = value;
+            Parameters parameters = NewParameters;
+
+            parameters.LegDiameter = value;
             Assert.That(
-                _parameters.LegDiameter,
+                parameters.LegDiameter,
                 Is.EqualTo(value),
                 "Геттер LegDiameter вернул неверное значение");
         }
@@ -134,8 +140,10 @@
         [TestCase(11, TestName = "D3: больше максимума")]
         public void TestD3_SetArgumentException(int wrongValue)
         {
+            Parameters parameters = NewParameters;
+
             Assert.Throws<ArgumentException>(
-                () => _parameters.LegDiameter = wrongValue);
+                () => parameters.LegDiameter = wrongValue);
         }
 
         [TestCase(50, 55, TestName = "D4: минимум при D1 = 50")]
@@ -147,10 +155,12 @@
         [TestCase(45, 58, TestName = "D4: максимум при D1 = 45")]
         public void TestD4_SetAndGetCorrectValue(int neck, int value)
         {
-            _parameters.NeckDiameter = neck;
-            _parameters.StandDiameter = value;
+            Parameters parameters = NewParameters;
+
+            parameters.NeckDiameter = neck;
+            parameters.StandDiameter = value;
             Assert.That(
-                _parameters.StandDiameter,
+                parameters.StandDiameter,
                 Is.EqualTo(value),
                 "Геттер StandDiameter вернул неверное значение");
         }
@@ -164,9 +174,11 @@
         public void TestD4_SetArgumentException(
             int neck, int wrongValue)
         {
-            _parameters.NeckDiameter = neck;
+            Parameters parameters = NewParameters;
+
+            parameters.NeckDiameter = neck;
             Assert.Throws<ArgumentException>(
-                () => _parameters.StandDiameter = wrongValue);
+                () => parameters.StandDiameter = wrongValue);
         }
 
         [TestCase(7, TestName = "D5: нижняя граница")]
@@ -174,9 +186,11 @@
         [TestCase(10, TestName = "D5: верхняя граница")]
         public void TestD5_SetAndGetCorrectValue(int value)
         {
-            _parameters.RoundingDiameter = value;
+            Parameters parameters = NewParameters;
+
+            parameters.RoundingDiameter = value;
             Assert.That(
-                _parameters.RoundingDiameter,
+                parameters.RoundingDiameter,
                 Is.EqualTo(value),
                 "Геттер RoundingDiameter вернул неверное значение");
         }
@@ -185,8 +199,10 @@
         [TestCase(11, TestName = "D5: больше максимума")]
         public void TestD5_SetArgumentException(int wrongValue)
         {
+            Parameters parameters = NewParameters;
+
             Assert.Throws<ArgumentException>(
-                () => _parameters.RoundingDiameter = wrongValue);
+                () => parameters.RoundingDiameter = wrongValue);
         }
 
         [TestCase(40, TestName = "H1: нижняя граница")]
@@ -194,9 +210,11 @@
         [TestCase(80, TestName = "H1: верхняя граница")]
         public void TestH1_SetAndGetCorrectValue(int value)
         {
-            _parameters.UpperHeight = value;
+            Parameters parameters = NewParameters;
+
+            parameters.UpperHeight = value;
             Assert.That(
-                _parameters.UpperHeight,
+                parameters.UpperHeight,
                 Is.EqualTo(value),
                 "Геттер UpperHeight вернул неверное значение");
         }
@@ -205,8 +223,10 @@
         [TestCase(81, TestName = "H1: больше максимума")]
         public void TestH1_SetArgumentException(int wrongValue)
         {
+            Parameters parameters = NewParameters;
+
             Assert.Throws<ArgumentException>(
-                () => _parameters.UpperHeight = wrongValue);
+                () => parameters.UpperHeight = wrongValue);
         }
 
         [TestCase(40, TestName = "H2: нижняя граница")]
@@ -214,9 +234,11 @@
         [TestCase(80, TestName = "H2: верхняя граница")]
         public void TestH2_SetAndGetCorrectValue(int value)
         {
-            _parameters.LowerHeight = value;
+            Parameters parameters = NewParameters;
+
+            parameters.LowerHeight = value;
             Assert.That(
-                _parameters.LowerHeight,
+                parameters.LowerHeight,
                 Is.EqualTo(value),
                 "Геттер LowerHeight вернул неверное значение");
         }
@@ -225,8 +247,10 @@
         [TestCase(81, TestName = "H2: больше максимума")]
         public void TestH2_SetArgumentException(int wrongValue)
         {
+            Parameters parameters = NewParameters;
+
             Assert.Throws<ArgumentException>(
-                () => _parameters.LowerHeight = wrongValue);
+                () => parameters.LowerHeight = wrongValue);
         }
 
         [TestCase(50, TestName = "H3: нижняя граница")]
@@ -234,9 +258,11 @@
         [TestCase(90, TestName = "H3: верхняя граница")]
         public void TestH3_SetAndGetCorrectValue(int value)
         {
-            _parameters.LegHeight = value;
+            Parameters parameters = NewParameters;
+
+            parameters.LegHeight = value;
             Assert.That(
-                _parameters.LegHeight,
+                parameters.LegHeight,
                 Is.EqualTo(value),
                 "Геттер LegHeight вернул неверное значение");
         }
@@ -245,8 +271,10 @@
         [TestCase(91, TestName = "H3: больше максимума")]
         public void TestH3_SetArgumentException(int wrongValue)
         {
+            Parameters parameters = NewParameters;
+
             Assert.Throws<ArgumentException>(
-                () => _parameters.LegHeight = wrongValue);
+                () => parameters.LegHeight = wrongValue);
         }
 
         [TestCase(3, TestName = "Грани: нижняя граница")]
@@ -254,9 +282,11 @@
         [TestCase(8, TestName = "Грани: верхняя граница")]
         public void TestFacetCount_SetAndGetCorrectValue(int value)
         {
-            _parameters.FacetCount = value;
+            Parameters parameters = NewParameters;
+
+            parameters.FacetCount = value;
             Assert.That(
-                _parameters.FacetCount,
+                parameters.FacetCount,
                 Is.EqualTo(value),
                 "Геттер FacetCount вернул неверное значение");
         }
@@ -268,8 +298,10 @@
         public void TestFacetCount_SetArgumentException(
             int wrongValue)
         {
+            Parameters parameters = NewParameters;
+
             Assert.Throws<ArgumentException>(
-                () => _parameters.FacetCount = wrongValue);
+                () => parameters.FacetCount = wrongValue);
         }
 
         [TestCase(
@@ -277,8 +309,10 @@
             Description = "Текст ошибки граней без слова мм")]
         public void TestFacetCount_ExceptionMessageHasNoUnit()
         {
+            Parameters parameters = NewParameters;
+
             var exception = Assert.Throws<ArgumentException>(
-                () => _parameters.FacetCount = 2);
+                () => parameters.FacetCount = 2);
             Assert.That(exception.Message, Does.EndWith("от 3 до 8"));
         }
 
@@ -286,9 +320,11 @@
         [TestCase(false, TestName = "Форма: круглая")]
         public void TestIsFaceted_SetAndGetCorrectValue(bool value)
         {
-            _parameters.IsFaceted = value;
+            Parameters parameters = NewParameters;
+
+            parameters.IsFaceted = value;
             Assert.That(
-                _parameters.IsFaceted,
+                parameters.IsFaceted,
                 Is.EqualTo(value),
                 "Геттер IsFaceted вернул неверное значение");
         }
