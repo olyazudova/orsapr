@@ -165,17 +165,6 @@
         }
 
         /// <summary>
-        /// Делает текущий документ активным.
-        /// </summary>
-        public void ActivateDocument()
-        {
-            if (_document != null)
-            {
-                _document.SetActive();
-            }
-        }
-
-        /// <summary>
         /// Закрывает текущий документ 3D-модели без сохранения.
         /// </summary>
         public void CloseDocument3D()

@@ -59,7 +59,6 @@
         {
             _connector.Start();
             _connector.CreateDocument3D();
-            _connector.ActivateDocument();
 
             BuildRevolvedBody(parameters);
 
